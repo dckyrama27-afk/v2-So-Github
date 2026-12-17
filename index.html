@@ -189,7 +189,7 @@
 
   <script>
     // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
-    const API_URL = 'https://script.google.com/macros/s/AKfycbw2Hy6iOZo0FBx3Gkx0NBaZNQ63QUsfyFVjaT7Fe3OAhX-1xtAwzPIjfKZIL3p26tpr/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz6S1wyB25MUgOYO3_u9v255Po9S_uj4T_q2wK5VYUpUfYQlPmzojUS25e0GW_r89Zu/exec';
 
     let selectedAkun = '';
     let html5QrCode = null;
@@ -204,7 +204,7 @@
       document.getElementById('tanggal').value = `${yyyy}-${mm}-${dd}`;
 
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(API_URL, { redirect: 'follow' });
         const data = await res.json();
         isiSelect('gudang', data.gudangs, '-- Pilih Gudang --');
         isiSelect('pic', data.pics, '-- Pilih PIC --');
