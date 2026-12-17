@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Input Pallet Gudang</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    :root {
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 12px; background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+    }
+    .container {
+      width: 100%; max-width: 520px; background: var(--card); border-radius: 14px;
+      padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); margin-top: 8px;
+    }
+    @media (min-width: 768px) {
+      body { padding: 32px 20px; align-items: center; }
+      .container { max-width: 720px; padding: 28px 32px; }
+      .desktop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    }
+
+    h2 { margin: 0 0 4px; font-size: 20px; color: var(--primary-dark); }
+    .subtitle { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .step-badge {
+      display: inline-block; background: #dcfce7; color: var(--primary-dark);
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-bottom: 12px;
+    }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    select, input[type="text"], input[type="number"], input[type="date"] {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 15px; background: #fff; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22,163,74,0.15); }
+
+    .akun-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .akun-btn {
+      padding: 12px; border: 1.5px solid var(--border); border-radius: 8px;
+      background: #fff; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--text);
+    }
+    .akun-btn.active { border-color: var(--primary); background: #dcfce7; color: var(--primary-dark); }
+
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; margin-top: 8px; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-add { background: #1f2937; color: #fff; margin-top: 4px; }
+    .btn-secondary { background: #e5e7eb; color: #374151; margin-top: 8px; }
+    .btn-scan { background: #1f2937; color: #fff; margin-bottom: 8px; }
+
+    #reader {
+      width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 10px;
+      display: none; border: 1px solid var(--border); background: #000;
+    }
+    .hidden { display: none; }
+    .info-bar {
+      background: #f9fafb; border: 1px solid #e5e7eb; padding: 10px 12px;
+      border-radius: 8px; font-size: 13px; margin-bottom: 14px; color: #374151;
+    }
+    .toast {
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none;
+    }
+    .toast.success { background: #dcfce7; color: #166534; display: block; }
+    .toast.error { background: #fee2e2; color: #991b1b; display: block; }
+    .row-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+    .divider { border: 0; border-top: 1px solid #e5e7eb; margin: 16px 0; }
+    .cart-box {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-top: 12px;
+    }
+    .cart-title {
+      font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 8px;
+      display: flex; justify-content: space-between;
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid #e5e7eb; font-size: 13px;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .btn-del {
+      background: #fee2e2; color: var(--danger); border: none; border-radius: 6px;
+      padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Input Pallet Gudang</h2>
+    <p class="subtitle">Auto Scan Barcode & Stock Opname</p>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- MENU 1 -->
+    <div id="step1">
+      <span class="step-badge">LANGKAH 1 / 2</span>
+
+      <div class="form-group">
+        <label>Pilih Akun</label>
+        <div class="akun-grid">
+          <button type="button" class="akun-btn" data-akun="BBB" onclick="pilihAkun('BBB')">BBB</button>
+          <button type="button" class="akun-btn" data-akun="BBT" onclick="pilihAkun('BBT')">BBT</button>
+        </div>
+      </div>
+
+      <div class="desktop-grid">
+        <div class="form-group">
+          <label for="gudang">Pilih Gudang</label>
+          <select id="gudang"><option value="">Memuat data...</option></select>
+        </div>
+        <div class="form-group">
+          <label for="pic">Pilih PIC</label>
+          <select id="pic"><option value="">Memuat data...</option></select>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="lanjutKeStep2()">Lanjut →</button>
+    </div>
+
+    <!-- MENU 2 -->
+    <div id="step2" class="hidden">
+      <span class="step-badge">LANGKAH 2 / 2</span>
+      <div class="info-bar" id="ringkasan"></div>
+
+      <div class="form-group">
+        <label for="tanggal">Pilih Tanggal</label>
+        <input type="date" id="tanggal" />
+      </div>
+
+      <div class="form-group">
+        <label for="kodePallet">Kode Nomor Barcode Pallet</label>
+        <button type="button" class="btn btn-scan" id="btnStartScan" onclick="toggleScanner()">📷 Buka Kamera / Auto Scan</button>
+        <div id="reader"></div>
+        <input type="text" id="kodePallet" placeholder="Hasil auto scan atau ketik manual..." />
+      </div>
+
+      <hr class="divider">
+
+      <div class="desktop-grid">
+        <div class="form-group">
+          <label for="namaItem">Nama Item</label>
+          <select id="namaItem"><option value="">Memuat data...</option></select>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="qty">Qty</label>
+            <input type="number" id="qty" min="1" step="any" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label for="satuan">Satuan</label>
+            <select id="satuan">
+              <option value="pcs">pcs</option>
+              <option value="pack">pack</option>
+              <option value="dus">dus</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-add" onclick="tambahItem()">+ Tambah Item ke Pallet Ini</button>
+
+      <div id="cartBox" class="cart-box hidden">
+        <div class="cart-title">
+          <span>Daftar Item di Pallet</span>
+          <span id="cartCount">0 item</span>
+        </div>
+        <div id="cartList"></div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btnSimpan" onclick="kirimData()" disabled>Simpan Pallet ke Spreadsheet</button>
+      <button type="button" class="btn btn-secondary" onclick="kembaliKeStep1()">← Ganti Akun / Gudang / PIC</button>
+    </div>
+  </div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw2Hy6iOZo0FBx3Gkx0NBaZNQ63QUsfyFVjaT7Fe3OAhX-1xtAwzPIjfKZIL3p26tpr/exec';
+
+    let selectedAkun = '';
+    let html5QrCode = null;
+    let isScanning = false;
+    let daftarItem = [];
+
+    window.onload = async function() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('tanggal').value = `${yyyy}-${mm}-${dd}`;
+
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        isiSelect('gudang', data.gudangs, '-- Pilih Gudang --');
+        isiSelect('pic', data.pics, '-- Pilih PIC --');
+        isiSelect('namaItem', data.items, '-- Pilih Item --');
+      } catch (err) {
+        tampilToast('Gagal memuat Master Data. Cek URL API.', 'error');
+      }
+    };
+
+    function isiSelect(id, list, placeholder) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = `<option value="">${placeholder}</option>`;
+      list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item;
+        opt.textContent = item;
+        sel.appendChild(opt);
+      });
+    }
+
+    function pilihAkun(akun) {
+      selectedAkun = akun;
+      document.querySelectorAll('.akun-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.akun === akun);
+      });
+    }
+
+    function lanjutKeStep2() {
+      const gudang = document.getElementById('gudang').value;
+      const pic = document.getElementById('pic').value;
+
+      if (!selectedAkun) return tampilToast('Silakan pilih Akun (BBB/BBT).', 'error');
+      if (!gudang) return tampilToast('Silakan pilih Gudang.', 'error');
+      if (!pic) return tampilToast('Silakan pilih PIC.', 'error');
+
+      sembunyiToast();
+      document.getElementById('ringkasan').innerHTML =
+        `<strong>Akun:</strong> ${selectedAkun}  |  <strong>Gudang:</strong> ${gudang}  |  <strong>PIC:</strong> ${pic}`;
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+    }
+
+    function kembaliKeStep1() {
+      stopScanner();
+      sembunyiToast();
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+    }
+
+    async function toggleScanner() {
+      const readerEl = document.getElementById('reader');
+      const btn = document.getElementById('btnStartScan');
+
+      if (isScanning) {
+        await stopScanner();
+        return;
+      }
+
+      readerEl.style.display = 'block';
+      btn.textContent = '⏹ Tutup Kamera';
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+
+      const config = { fps: 10, qrbox: { width: 250, height: 150 } };
+
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          config,
+          (decodedText) => {
+            document.getElementById('kodePallet').value = decodedText;
+            tampilToast('Barcode terbaca: ' + decodedText, 'success');
+            stopScanner();
+          },
+          () => {}
+        );
+        isScanning = true;
+      } catch (err) {
+        try {
+          const devices = await Html5Qrcode.getCameras();
+          if (devices && devices.length > 0) {
+            await html5QrCode.start(
+              devices[0].id,
+              config,
+              (decodedText) => {
+                document.getElementById('kodePallet').value = decodedText;
+                tampilToast('Barcode terbaca: ' + decodedText, 'success');
+                stopScanner();
+              },
+              () => {}
+            );
+            isScanning = true;
+          } else {
+            throw new Error('Tidak ada kamera.');
+          }
+        } catch (err2) {
+          readerEl.style.display = 'none';
+          btn.textContent = '📷 Buka Kamera / Auto Scan';
+          tampilToast('Izin kamera ditolak. Klik ikon gembok di address bar lalu Allow Camera.', 'error');
+        }
+      }
+    }
+
+    async function stopScanner() {
+      const readerEl = document.getElementById('reader');
+      const btn = document.getElementById('btnStartScan');
+      if (html5QrCode && isScanning) {
+        try { await html5QrCode.stop(); } catch(e) {}
+        isScanning = false;
+      }
+      readerEl.style.display = 'none';
+      btn.textContent = '📷 Buka Kamera / Auto Scan';
+    }
+
+    function tambahItem() {
+      const namaItem = document.getElementById('namaItem').value;
+      const qty = document.getElementById('qty').value;
+      const satuan = document.getElementById('satuan').value;
+
+      if (!namaItem) return tampilToast('Pilih Nama Item terlebih dahulu.', 'error');
+      if (!qty || Number(qty) <= 0) return tampilToast('Qty harus lebih dari 0.', 'error');
+
+      daftarItem.push({ namaItem, qty: Number(qty), satuan });
+      document.getElementById('namaItem').value = '';
+      document.getElementById('qty').value = '';
+      sembunyiToast();
+      renderCart();
+    }
+
+    function hapusItem(index) {
+      daftarItem.splice(index, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById('cartBox');
+      const listEl = document.getElementById('cartList');
+      const countEl = document.getElementById('cartCount');
+      const btnSimpan = document.getElementById('btnSimpan');
+
+      if (daftarItem.length === 0) {
+        box.classList.add('hidden');
+        btnSimpan.disabled = true;
+        return;
+      }
+
+      box.classList.remove('hidden');
+      btnSimpan.disabled = false;
+      countEl.textContent = `${daftarItem.length} item`;
+
+      listEl.innerHTML = daftarItem.map((item, idx) => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.namaItem}</strong><br>
+            <span style="color:#6b7280;font-size:12px;">${item.qty} ${item.satuan}</span>
+          </div>
+          <button type="button" class="btn-del" onclick="hapusItem(${idx})">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    async function kirimData() {
+      const tanggal = document.getElementById('tanggal').value;
+      const kodePallet = document.getElementById('kodePallet').value.trim();
+
+      if (!tanggal) return tampilToast('Silakan pilih Tanggal.', 'error');
+      if (!kodePallet) return tampilToast('Scan atau isi Kode Barcode Pallet.', 'error');
+      if (daftarItem.length === 0) return tampilToast('Tambahkan minimal 1 item.', 'error');
+
+      const btn = document.getElementById('btnSimpan');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const payload = {
+        tanggal,
+        akun: selectedAkun,
+        gudang: document.getElementById('gudang').value,
+        pic: document.getElementById('pic').value,
+        kodePallet,
+        items: daftarItem
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Hindari CORS preflight
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          tampilToast(result.message, 'success');
+          document.getElementById('kodePallet').value = '';
+          daftarItem = [];
+          renderCart();
+        } else {
+          tampilToast('Gagal: ' + result.message, 'error');
+        }
+      } catch (err) {
+        tampilToast('Gagal terhubung ke server: ' + err.message, 'error');
+      } finally {
+        btn.disabled = daftarItem.length === 0;
+        btn.textContent = 'Simpan Pallet ke Spreadsheet';
+      }
+    }
+
+    function tampilToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type;
+    }
+
+    function sembunyiToast() {
+      document.getElementById('toast').className = 'toast';
+    }
+  </script>
+</body>
+</html>
