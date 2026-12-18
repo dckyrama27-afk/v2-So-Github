@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Input Pallet Gudang</title>
+  <title>Input Pallet & Dashboard SO</title>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
     :root {
@@ -27,13 +27,29 @@
       padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); margin-top: 8px;
     }
     @media (min-width: 768px) {
-      body { padding: 32px 20px; align-items: center; }
-      .container { max-width: 720px; padding: 28px 32px; }
+      body { padding: 28px 20px; }
+      .container { max-width: 960px; padding: 28px 32px; }
       .desktop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .desktop-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .pallet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    }
+    @media (max-width: 767px) {
+      .pallet-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     }
 
     h2 { margin: 0 0 4px; font-size: 20px; color: var(--primary-dark); }
-    .subtitle { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .subtitle { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+
+    .nav-tabs {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+      margin-bottom: 18px; background: #f3f4f6; padding: 4px; border-radius: 10px;
+    }
+    .tab-btn {
+      padding: 10px 6px; border: none; border-radius: 8px; background: transparent;
+      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
     .step-badge {
       display: inline-block; background: #dcfce7; color: var(--primary-dark);
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-bottom: 12px;
@@ -41,8 +57,8 @@
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
     select, input[type="text"], input[type="number"], input[type="date"] {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 15px; background: #fff; outline: none;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; background: #fff; outline: none;
     }
     select:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22,163,74,0.15); }
 
@@ -63,6 +79,7 @@
     .btn-add { background: #1f2937; color: #fff; margin-top: 4px; }
     .btn-secondary { background: #e5e7eb; color: #374151; margin-top: 8px; }
     .btn-scan { background: #1f2937; color: #fff; margin-bottom: 8px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
 
     #reader {
       width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 10px;
@@ -96,94 +113,242 @@
       background: #fee2e2; color: var(--danger); border: none; border-radius: 6px;
       padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
+
+    /* Dashboard KPI & Peta Pallet */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .kpi-card {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+      padding: 12px; text-align: center;
+    }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
+    .kpi-lbl { font-size: 11px; color: #374151; font-weight: 600; margin-top: 2px; }
+
+    .pallet-card {
+      background: #fff; border: 1.5px solid #bbf7d0; border-radius: 10px;
+      padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .pallet-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-bottom: 8px;
+    }
+    .pallet-code { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
+    .pallet-tag { font-size: 10px; font-weight: 700; background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 6px; }
+    .pallet-item-row {
+      display: flex; justify-content: space-between; font-size: 12px;
+      padding: 4px 0; border-bottom: 1px dashed #f3f4f6;
+    }
+    .pallet-item-row:last-child { border-bottom: none; }
+    .pallet-qty { font-weight: 700; color: #111827; white-space: nowrap; margin-left: 8px; }
+
+    /* Tabel Report */
+    .report-summary {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin: 14px 0 10px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 640px; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+    th { background: #f9fafb; font-weight: 700; color: #374151; }
+    tr:last-child td { border-bottom: none; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h2>Input Pallet Gudang</h2>
-    <p class="subtitle">Auto Scan Barcode & Stock Opname</p>
+    <h2>Input Pallet & Dashboard SO</h2>
+    <p class="subtitle">Auto Scan Barcode, Peta SKU Visual & Report Adj</p>
+
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" id="tabInput" onclick="switchTab('input')">Input SO</button>
+      <button type="button" class="tab-btn" id="tabDash" onclick="switchTab('dash')">Dashboard Peta</button>
+      <button type="button" class="tab-btn" id="tabReport" onclick="switchTab('report')">Report Adj</button>
+    </div>
 
     <div id="toast" class="toast"></div>
 
-    <!-- MENU 1 -->
-    <div id="step1">
-      <span class="step-badge">LANGKAH 1 / 2</span>
+    <!-- HALAMAN 1: INPUT SO / PALLET -->
+    <div id="pageInput">
+      <div id="step1">
+        <span class="step-badge">LANGKAH 1 / 2</span>
 
-      <div class="form-group">
-        <label>Pilih Akun</label>
-        <div class="akun-grid">
-          <button type="button" class="akun-btn" data-akun="BBB" onclick="pilihAkun('BBB')">BBB</button>
-          <button type="button" class="akun-btn" data-akun="BBT" onclick="pilihAkun('BBT')">BBT</button>
+        <div class="form-group">
+          <label>Pilih Akun</label>
+          <div class="akun-grid">
+            <button type="button" class="akun-btn" data-akun="BBB" onclick="pilihAkun('BBB')">BBB</button>
+            <button type="button" class="akun-btn" data-akun="BBT" onclick="pilihAkun('BBT')">BBT</button>
+          </div>
         </div>
+
+        <div class="desktop-grid">
+          <div class="form-group">
+            <label for="gudang">Pilih Gudang</label>
+            <select id="gudang"><option value="">Memuat data...</option></select>
+          </div>
+          <div class="form-group">
+            <label for="pic">Pilih PIC</label>
+            <select id="pic"><option value="">Memuat data...</option></select>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="lanjutKeStep2()">Lanjut →</button>
       </div>
 
-      <div class="desktop-grid">
-        <div class="form-group">
-          <label for="gudang">Pilih Gudang</label>
-          <select id="gudang"><option value="">Memuat data...</option></select>
-        </div>
-        <div class="form-group">
-          <label for="pic">Pilih PIC</label>
-          <select id="pic"><option value="">Memuat data...</option></select>
-        </div>
-      </div>
+      <div id="step2" class="hidden">
+        <span class="step-badge">LANGKAH 2 / 2</span>
+        <div class="info-bar" id="ringkasan"></div>
 
-      <button type="button" class="btn btn-primary" onclick="lanjutKeStep2()">Lanjut →</button>
+        <div class="form-group">
+          <label for="tanggal">Pilih Tanggal</label>
+          <input type="date" id="tanggal" />
+        </div>
+
+        <div class="form-group">
+          <label for="kodePallet">Kode Nomor Barcode Pallet (Opsional)</label>
+          <button type="button" class="btn btn-scan" id="btnStartScan" onclick="toggleScanner()">📷 Buka Kamera / Auto Scan</button>
+          <div id="reader"></div>
+          <input type="text" id="kodePallet" placeholder="Hasil auto scan, ketik manual, atau kosongkan..." />
+        </div>
+
+        <hr class="divider">
+
+        <div class="desktop-grid">
+          <div class="form-group">
+            <label for="namaItem">Nama Item</label>
+            <select id="namaItem"><option value="">Memuat data...</option></select>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="qty">Qty</label>
+              <input type="number" id="qty" min="1" step="any" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label for="satuan">Satuan</label>
+              <select id="satuan">
+                <option value="pcs">pcs</option>
+                <option value="pack">pack</option>
+                <option value="dus">dus</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-add" onclick="tambahItem()">+ Tambah Item ke Daftar</button>
+
+        <div id="cartBox" class="cart-box hidden">
+          <div class="cart-title">
+            <span>Daftar Item</span>
+            <span id="cartCount">0 item</span>
+          </div>
+          <div id="cartList"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btnSimpan" onclick="kirimData()" disabled>Simpan ke Spreadsheet</button>
+        <button type="button" class="btn btn-secondary" onclick="kembaliKeStep1()">← Ganti Akun / Gudang / PIC</button>
+      </div>
     </div>
 
-    <!-- MENU 2 -->
-    <div id="step2" class="hidden">
-      <span class="step-badge">LANGKAH 2 / 2</span>
-      <div class="info-bar" id="ringkasan"></div>
-
-      <div class="form-group">
-        <label for="tanggal">Pilih Tanggal</label>
-        <input type="date" id="tanggal" />
-      </div>
-
-      <div class="form-group">
-        <label for="kodePallet">Kode Nomor Barcode Pallet</label>
-        <button type="button" class="btn btn-scan" id="btnStartScan" onclick="toggleScanner()">📷 Buka Kamera / Auto Scan</button>
-        <div id="reader"></div>
-        <input type="text" id="kodePallet" placeholder="Hasil auto scan atau ketik manual..." />
-      </div>
-
-      <hr class="divider">
-
-      <div class="desktop-grid">
+    <!-- HALAMAN 2: DASHBOARD PETA SKU -->
+    <div id="pageDash" class="hidden">
+      <div class="desktop-grid-4">
         <div class="form-group">
-          <label for="namaItem">Nama Item</label>
-          <select id="namaItem"><option value="">Memuat data...</option></select>
+          <label for="dashDate">Tanggal</label>
+          <input type="date" id="dashDate" />
         </div>
-
-        <div class="row-2">
-          <div class="form-group">
-            <label for="qty">Qty</label>
-            <input type="number" id="qty" min="1" step="any" placeholder="0" />
-          </div>
-          <div class="form-group">
-            <label for="satuan">Satuan</label>
-            <select id="satuan">
-              <option value="pcs">pcs</option>
-              <option value="pack">pack</option>
-              <option value="dus">dus</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="dashAkun">Akun</label>
+          <select id="dashAkun">
+            <option value="ALL">Semua Akun</option>
+            <option value="BBB">BBB</option>
+            <option value="BBT">BBT</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dashGudang">Gudang</label>
+          <select id="dashGudang">
+            <option value="ALL">Semua Gudang</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dashSearch">Cari SKU / Pallet</label>
+          <input type="text" id="dashSearch" placeholder="Ketik item / kode..." oninput="filterDashboard()" />
         </div>
       </div>
 
-      <button type="button" class="btn btn-add" onclick="tambahItem()">+ Tambah Item ke Pallet Ini</button>
+      <button type="button" class="btn btn-primary" id="btnLoadDash" onclick="muatDashboard()" style="margin-top:0;">Muat Peta SKU & Hasil SO</button>
 
-      <div id="cartBox" class="cart-box hidden">
-        <div class="cart-title">
-          <span>Daftar Item di Pallet</span>
-          <span id="cartCount">0 item</span>
+      <div id="dashResult" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiPallet">0</div>
+            <div class="kpi-lbl">Pallet Terisi</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiSku">0</div>
+            <div class="kpi-lbl">SKU Unik</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiQty">0</div>
+            <div class="kpi-lbl">Total Qty</div>
+          </div>
         </div>
-        <div id="cartList"></div>
+
+        <div id="palletGrid" class="pallet-grid"></div>
+      </div>
+    </div>
+
+    <!-- HALAMAN 3: REPORT ADJ / SO -->
+    <div id="pageReport" class="hidden">
+      <div class="desktop-grid-4">
+        <div class="form-group">
+          <label for="repStart">Dari Tanggal</label>
+          <input type="date" id="repStart" />
+        </div>
+        <div class="form-group">
+          <label for="repEnd">Sampai Tanggal</label>
+          <input type="date" id="repEnd" />
+        </div>
+        <div class="form-group">
+          <label for="repAkun">Akun</label>
+          <select id="repAkun">
+            <option value="ALL">Semua Akun</option>
+            <option value="BBB">BBB</option>
+            <option value="BBT">BBT</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="repGudang">Gudang</label>
+          <select id="repGudang">
+            <option value="ALL">Semua Gudang</option>
+          </select>
+        </div>
       </div>
 
-      <button type="button" class="btn btn-primary" id="btnSimpan" onclick="kirimData()" disabled>Simpan Pallet ke Spreadsheet</button>
-      <button type="button" class="btn btn-secondary" onclick="kembaliKeStep1()">← Ganti Akun / Gudang / PIC</button>
+      <div class="btn-row">
+        <button type="button" class="btn btn-add" id="btnLoadReport" onclick="muatReport()" style="margin:0;">Tampilkan Report</button>
+        <button type="button" class="btn btn-primary" id="btnDownloadCsv" onclick="downloadCsv()" disabled style="margin:0;">Download CSV / Excel</button>
+      </div>
+
+      <div id="reportResult" class="hidden">
+        <div class="report-summary" id="reportSummary"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Akun</th>
+                <th>Gudang</th>
+                <th>PIC</th>
+                <th>Kode Pallet</th>
+                <th>Nama Item</th>
+                <th>Qty</th>
+                <th>Satuan</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -195,13 +360,21 @@
     let html5QrCode = null;
     let isScanning = false;
     let daftarItem = [];
+    let currentReportRows = [];
+    let currentDashRows = [];
 
     window.onload = async function() {
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
       const dd = String(today.getDate()).padStart(2, '0');
-      document.getElementById('tanggal').value = `${yyyy}-${mm}-${dd}`;
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+      const firstDayStr = `${yyyy}-${mm}-01`;
+
+      document.getElementById('tanggal').value = todayStr;
+      document.getElementById('dashDate').value = todayStr;
+      document.getElementById('repStart').value = firstDayStr;
+      document.getElementById('repEnd').value = todayStr;
 
       try {
         const res = await fetch(API_URL, { redirect: 'follow' });
@@ -209,18 +382,39 @@
         isiSelect('gudang', data.gudangs, '-- Pilih Gudang --');
         isiSelect('pic', data.pics, '-- Pilih PIC --');
         isiSelect('namaItem', data.items, '-- Pilih Item --');
+        isiSelectAll('repGudang', data.gudangs, 'Semua Gudang');
+        isiSelectAll('dashGudang', data.gudangs, 'Semua Gudang');
       } catch (err) {
         tampilToast('Gagal memuat Master Data. Cek URL API.', 'error');
       }
     };
+
+    function switchTab(tab) {
+      sembunyiToast();
+      stopScanner();
+      ['input', 'dash', 'report'].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('tab' + cap).classList.toggle('active', t === tab);
+        document.getElementById('page' + cap).classList.toggle('hidden', t !== tab);
+      });
+    }
 
     function isiSelect(id, list, placeholder) {
       const sel = document.getElementById(id);
       sel.innerHTML = `<option value="">${placeholder}</option>`;
       list.forEach(item => {
         const opt = document.createElement('option');
-        opt.value = item;
-        opt.textContent = item;
+        opt.value = item; opt.textContent = item;
+        sel.appendChild(opt);
+      });
+    }
+
+    function isiSelectAll(id, list, label) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = `<option value="ALL">${label}</option>`;
+      list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item; opt.textContent = item;
         sel.appendChild(opt);
       });
     }
@@ -235,7 +429,6 @@
     function lanjutKeStep2() {
       const gudang = document.getElementById('gudang').value;
       const pic = document.getElementById('pic').value;
-
       if (!selectedAkun) return tampilToast('Silakan pilih Akun (BBB/BBT).', 'error');
       if (!gudang) return tampilToast('Silakan pilih Gudang.', 'error');
       if (!pic) return tampilToast('Silakan pilih PIC.', 'error');
@@ -257,18 +450,13 @@
     async function toggleScanner() {
       const readerEl = document.getElementById('reader');
       const btn = document.getElementById('btnStartScan');
-
-      if (isScanning) {
-        await stopScanner();
-        return;
-      }
+      if (isScanning) { await stopScanner(); return; }
 
       readerEl.style.display = 'block';
       btn.textContent = '⏹ Tutup Kamera';
       if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
 
       const config = { fps: 10, qrbox: { width: 250, height: 150 } };
-
       try {
         await html5QrCode.start(
           { facingMode: "environment" },
@@ -296,9 +484,7 @@
               () => {}
             );
             isScanning = true;
-          } else {
-            throw new Error('Tidak ada kamera.');
-          }
+          } else { throw new Error('Tidak ada kamera.'); }
         } catch (err2) {
           readerEl.style.display = 'none';
           btn.textContent = '📷 Buka Kamera / Auto Scan';
@@ -322,7 +508,6 @@
       const namaItem = document.getElementById('namaItem').value;
       const qty = document.getElementById('qty').value;
       const satuan = document.getElementById('satuan').value;
-
       if (!namaItem) return tampilToast('Pilih Nama Item terlebih dahulu.', 'error');
       if (!qty || Number(qty) <= 0) return tampilToast('Qty harus lebih dari 0.', 'error');
 
@@ -343,23 +528,17 @@
       const listEl = document.getElementById('cartList');
       const countEl = document.getElementById('cartCount');
       const btnSimpan = document.getElementById('btnSimpan');
-
       if (daftarItem.length === 0) {
         box.classList.add('hidden');
         btnSimpan.disabled = true;
         return;
       }
-
       box.classList.remove('hidden');
       btnSimpan.disabled = false;
       countEl.textContent = `${daftarItem.length} item`;
-
       listEl.innerHTML = daftarItem.map((item, idx) => `
         <div class="cart-item">
-          <div>
-            <strong>${item.namaItem}</strong><br>
-            <span style="color:#6b7280;font-size:12px;">${item.qty} ${item.satuan}</span>
-          </div>
+          <div><strong>${item.namaItem}</strong><br><span style="color:#6b7280;font-size:12px;">${item.qty} ${item.satuan}</span></div>
           <button type="button" class="btn-del" onclick="hapusItem(${idx})">Hapus</button>
         </div>
       `).join('');
@@ -368,9 +547,7 @@
     async function kirimData() {
       const tanggal = document.getElementById('tanggal').value;
       const kodePallet = document.getElementById('kodePallet').value.trim();
-
       if (!tanggal) return tampilToast('Silakan pilih Tanggal.', 'error');
-      if (!kodePallet) return tampilToast('Scan atau isi Kode Barcode Pallet.', 'error');
       if (daftarItem.length === 0) return tampilToast('Tambahkan minimal 1 item.', 'error');
 
       const btn = document.getElementById('btnSimpan');
@@ -378,18 +555,16 @@
       btn.textContent = 'Menyimpan...';
 
       const payload = {
-        tanggal,
-        akun: selectedAkun,
+        tanggal, akun: selectedAkun,
         gudang: document.getElementById('gudang').value,
         pic: document.getElementById('pic').value,
-        kodePallet,
-        items: daftarItem
+        kodePallet, items: daftarItem
       };
 
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Hindari CORS preflight
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
         const result = await res.json();
@@ -405,19 +580,167 @@
         tampilToast('Gagal terhubung ke server: ' + err.message, 'error');
       } finally {
         btn.disabled = daftarItem.length === 0;
-        btn.textContent = 'Simpan Pallet ke Spreadsheet';
+        btn.textContent = 'Simpan ke Spreadsheet';
       }
+    }
+
+    // DASHBOARD PETA SKU
+    async function muatDashboard() {
+      const tgl = document.getElementById('dashDate').value;
+      const akun = document.getElementById('dashAkun').value;
+      const gudang = document.getElementById('dashGudang').value;
+      if (!tgl) return tampilToast('Pilih tanggal terlebih dahulu.', 'error');
+
+      const btn = document.getElementById('btnLoadDash');
+      btn.disabled = true;
+      btn.textContent = 'Memuat Peta...';
+      sembunyiToast();
+
+      const url = `${API_URL}?action=report&startDate=${encodeURIComponent(tgl)}&endDate=${encodeURIComponent(tgl)}&akun=${encodeURIComponent(akun)}&gudang=${encodeURIComponent(gudang)}`;
+      try {
+        const res = await fetch(url, { redirect: 'follow' });
+        const data = await res.json();
+        if (data.status !== 'success') throw new Error(data.message || 'Gagal memuat data');
+        currentDashRows = data.rows || [];
+        filterDashboard();
+      } catch (err) {
+        tampilToast('Gagal memuat dashboard: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Muat Peta SKU & Hasil SO';
+      }
+    }
+
+    function filterDashboard() {
+      const keyword = document.getElementById('dashSearch').value.trim().toLowerCase();
+      const filtered = keyword
+        ? currentDashRows.filter(r =>
+            r.kodePallet.toLowerCase().includes(keyword) ||
+            r.namaItem.toLowerCase().includes(keyword))
+        : currentDashRows;
+
+      document.getElementById('dashResult').classList.remove('hidden');
+
+      const map = {};
+      const skuSet = new Set();
+      let totalQty = 0;
+
+      filtered.forEach(r => {
+        const key = `${r.kodePallet}||${r.akun}||${r.gudang}`;
+        if (!map[key]) map[key] = { kodePallet: r.kodePallet, akun: r.akun, gudang: r.gudang, items: {} };
+        const itemKey = `${r.namaItem}||${r.satuan}`;
+        if (!map[key].items[itemKey]) map[key].items[itemKey] = { namaItem: r.namaItem, satuan: r.satuan, qty: 0 };
+        map[key].items[itemKey].qty += Number(r.qty) || 0;
+        skuSet.add(r.namaItem);
+        totalQty += Number(r.qty) || 0;
+      });
+
+      const pallets = Object.values(map).sort((a, b) => a.kodePallet.localeCompare(b.kodePallet));
+      document.getElementById('kpiPallet').textContent = pallets.length;
+      document.getElementById('kpiSku').textContent = skuSet.size;
+      document.getElementById('kpiQty').textContent = totalQty.toLocaleString('id-ID');
+
+      const grid = document.getElementById('palletGrid');
+      if (pallets.length === 0) {
+        grid.innerHTML = `<div class="info-bar" style="grid-column:1/-1;text-align:center;">Tidak ada data pallet pada tanggal & filter ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = pallets.map(p => {
+        const itemsHtml = Object.values(p.items).map(it => `
+          <div class="pallet-item-row">
+            <span>${it.namaItem}</span>
+            <span class="pallet-qty">${it.qty.toLocaleString('id-ID')} ${it.satuan}</span>
+          </div>
+        `).join('');
+        return `
+          <div class="pallet-card">
+            <div class="pallet-header">
+              <span class="pallet-code">${p.kodePallet}</span>
+              <span class="pallet-tag">${p.akun} • ${p.gudang}</span>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // REPORT ADJ / SO
+    async function muatReport() {
+      const startDate = document.getElementById('repStart').value;
+      const endDate = document.getElementById('repEnd').value;
+      const akun = document.getElementById('repAkun').value;
+      const gudang = document.getElementById('repGudang').value;
+      if (!startDate || !endDate) return tampilToast('Pilih rentang tanggal terlebih dahulu.', 'error');
+      if (startDate > endDate) return tampilToast('Tanggal awal tidak boleh lebih besar dari tanggal akhir.', 'error');
+
+      const btn = document.getElementById('btnLoadReport');
+      const btnDl = document.getElementById('btnDownloadCsv');
+      btn.disabled = true; btn.textContent = 'Memuat...'; btnDl.disabled = true;
+      sembunyiToast();
+
+      const url = `${API_URL}?action=report&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&akun=${encodeURIComponent(akun)}&gudang=${encodeURIComponent(gudang)}`;
+      try {
+        const res = await fetch(url, { redirect: 'follow' });
+        const data = await res.json();
+        if (data.status !== 'success') throw new Error(data.message || 'Gagal memuat report');
+        currentReportRows = data.rows || [];
+        renderReportTable(currentReportRows);
+      } catch (err) {
+        tampilToast('Gagal memuat report: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Tampilkan Report';
+      }
+    }
+
+    function renderReportTable(rows) {
+      const resBox = document.getElementById('reportResult');
+      const tbody = document.getElementById('reportTableBody');
+      const summary = document.getElementById('reportSummary');
+      const btnDl = document.getElementById('btnDownloadCsv');
+      resBox.classList.remove('hidden');
+
+      if (rows.length === 0) {
+        summary.innerHTML = '<span>Tidak ada data pada rentang tanggal tersebut.</span>';
+        tbody.innerHTML = ''; btnDl.disabled = true;
+        return;
+      }
+
+      const totalQty = rows.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
+      summary.innerHTML = `<span>Total Baris: ${rows.length}</span><span>Total Qty: ${totalQty.toLocaleString('id-ID')}</span>`;
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.tanggal}</td><td>${r.akun}</td><td>${r.gudang}</td><td>${r.pic}</td>
+          <td>${r.kodePallet}</td><td>${r.namaItem}</td><td>${r.qty}</td><td>${r.satuan}</td>
+        </tr>
+      `).join('');
+      btnDl.disabled = false;
+    }
+
+    function downloadCsv() {
+      if (!currentReportRows.length) return;
+      const startDate = document.getElementById('repStart').value;
+      const endDate = document.getElementById('repEnd').value;
+      const headers = ['Timestamp', 'Tanggal', 'Akun', 'Gudang', 'PIC', 'Kode Pallet', 'Nama Item', 'Qty', 'Satuan'];
+      const csvRows = [headers.join(',')];
+      currentReportRows.forEach(r => {
+        const vals = [r.timestamp, r.tanggal, r.akun, r.gudang, r.pic, r.kodePallet, r.namaItem, r.qty, r.satuan]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`);
+        csvRows.push(vals.join(','));
+      });
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `Report_SO_Adj_${startDate}_sd_${endDate}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function tampilToast(msg, type) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.className = 'toast ' + type;
+      t.textContent = msg; t.className = 'toast ' + type;
     }
-
-    function sembunyiToast() {
-      document.getElementById('toast').className = 'toast';
-    }
+    function sembunyiToast() { document.getElementById('toast').className = 'toast'; }
   </script>
 </body>
 </html>
