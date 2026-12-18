@@ -313,9 +313,10 @@
 
   <script>
     // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
-    const API_URL = 'https://script.google.com/macros/s/AKfycbz6S1wyB25MUgOYO3_u9v255Po9S_uj4T_q2wK5VYUpUfYQlPmzojUS25e0GW_r89Zu/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz3GlcabRnY433aPIoOxaP6XjiMsAmX0YS6XBhwzgpSzmNGoyEqYH51H4bpce3KjDyw/exec';
 
     let selectedAkun = '';
+    let masterItems = { BBB: [], BBT: [] };
     let html5QrCode = null;
     let isScanning = false;
     let daftarItem = [];
@@ -347,7 +348,9 @@
         const data = await res.json();
         isiSelect('gudang', data.gudangs, '-- Pilih Gudang --');
         isiSelect('pic', data.pics, '-- Pilih PIC --');
-        isiSelect('namaItem', data.items, '-- Pilih Item --');
+        masterItems.BBB = data.itemsBBB || [];
+        masterItems.BBT = data.itemsBBT || [];
+        isiSelect('namaItem', [], '-- Pilih Akun dulu --');
         isiSelectAll('mapGudang', data.gudangs, 'Semua Gudang');
       } catch (err) {
         tampilToast('Gagal memuat Master Data. Cek URL API.', 'error');
@@ -392,6 +395,7 @@
     }
 
     function lanjutKeStep2() {
+      isiSelect('namaItem', masterItems[selectedAkun] || [], `-- Pilih Item ${selectedAkun} --`);
       const gudang = document.getElementById('gudang').value;
       const pic = document.getElementById('pic').value;
       if (!selectedAkun) return tampilToast('Silakan pilih Akun (BBB/BBT).', 'error');
