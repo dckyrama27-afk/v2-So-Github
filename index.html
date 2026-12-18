@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Input Pallet & Dashboard SO</title>
+  <title>Input SO & Map Peta SKU</title>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
     :root {
-      --primary: #16a34a;
+      --primary: #16a34a;      /* Hijau terang */
       --primary-dark: #15803d;
       --bg: #f3f4f6;
       --card: #ffffff;
@@ -27,25 +27,21 @@
       padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); margin-top: 8px;
     }
     @media (min-width: 768px) {
-      body { padding: 28px 20px; }
-      .container { max-width: 960px; padding: 28px 32px; }
+      body { padding: 24px 20px; }
+      .container { max-width: 1080px; padding: 24px 28px; }
       .desktop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
       .desktop-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-      .pallet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    }
-    @media (max-width: 767px) {
-      .pallet-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     }
 
     h2 { margin: 0 0 4px; font-size: 20px; color: var(--primary-dark); }
     .subtitle { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
 
     .nav-tabs {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
       margin-bottom: 18px; background: #f3f4f6; padding: 4px; border-radius: 10px;
     }
     .tab-btn {
-      padding: 10px 6px; border: none; border-radius: 8px; background: transparent;
+      padding: 10px; border: none; border-radius: 8px; background: transparent;
       font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
     }
     .tab-btn.active { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
@@ -54,10 +50,10 @@
       display: inline-block; background: #dcfce7; color: var(--primary-dark);
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-bottom: 12px;
     }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #374151; }
     select, input[type="text"], input[type="number"], input[type="date"] {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      width: 100%; padding: 10px 11px; border: 1px solid var(--border); border-radius: 8px;
       font-size: 14px; background: #fff; outline: none;
     }
     select:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22,163,74,0.15); }
@@ -70,16 +66,16 @@
     .akun-btn.active { border-color: var(--primary); background: #dcfce7; color: var(--primary-dark); }
 
     .btn {
-      width: 100%; padding: 12px; border: none; border-radius: 8px;
-      font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s;
+      width: 100%; padding: 11px 14px; border: none; border-radius: 8px;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
     }
-    .btn-primary { background: var(--primary); color: #fff; margin-top: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; margin-top: 6px; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
-    .btn-add { background: #1f2937; color: #fff; margin-top: 4px; }
+    .btn-dark { background: #1f2937; color: #fff; }
     .btn-secondary { background: #e5e7eb; color: #374151; margin-top: 8px; }
     .btn-scan { background: #1f2937; color: #fff; margin-bottom: 8px; }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 
     #reader {
       width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 10px;
@@ -114,54 +110,53 @@
       padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    /* Dashboard KPI & Peta Pallet */
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    /* MAP PETA SKU */
+    .layout-toolbar {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+      padding: 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+    }
+    .layout-toolbar .fg { width: 90px; }
+    .layout-toolbar .fg label { margin-bottom: 4px; font-size: 11px; }
+    .layout-toolbar .btn-inline { width: auto; padding: 9px 14px; margin: 0; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .kpi-card {
       background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
-      padding: 12px; text-align: center;
+      padding: 10px; text-align: center;
     }
-    .kpi-val { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
-    .kpi-lbl { font-size: 11px; color: #374151; font-weight: 600; margin-top: 2px; }
+    .kpi-val { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
+    .kpi-lbl { font-size: 11px; color: #374151; font-weight: 600; }
 
-    .pallet-card {
-      background: #fff; border: 1.5px solid #bbf7d0; border-radius: 10px;
-      padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-    }
-    .pallet-header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-bottom: 8px;
-    }
-    .pallet-code { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
-    .pallet-tag { font-size: 10px; font-weight: 700; background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 6px; }
-    .pallet-item-row {
-      display: flex; justify-content: space-between; font-size: 12px;
-      padding: 4px 0; border-bottom: 1px dashed #f3f4f6;
-    }
-    .pallet-item-row:last-child { border-bottom: none; }
-    .pallet-qty { font-weight: 700; color: #111827; white-space: nowrap; margin-left: 8px; }
+    .map-scroll { width: 100%; overflow-x: auto; padding-bottom: 8px; }
+    .map-grid { display: grid; gap: 8px; min-width: 480px; }
 
-    /* Tabel Report */
-    .report-summary {
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
-      padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin: 14px 0 10px;
+    .map-cell {
+      border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 8px;
+      min-height: 92px; background: #fff; cursor: pointer;
+      display: flex; flex-direction: column; transition: 0.15s;
     }
-    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 640px; }
-    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
-    th { background: #f9fafb; font-weight: 700; color: #374151; }
-    tr:last-child td { border-bottom: none; }
+    .map-cell:hover { border-color: #9ca3af; }
+    .map-cell.filled { background: #f0fdf4; border-color: var(--primary); }
+    .map-cell.highlight { border: 2.5px solid #000; box-shadow: 0 0 0 3px rgba(22,163,74,0.25); }
+    .map-cell.empty-slot { background: #f9fafb; border-style: dashed; color: #9ca3af; justify-content: center; align-items: center; text-align: center; font-size: 11px; }
+    .cell-code { font-size: 12px; font-weight: 800; color: #111827; margin-bottom: 4px; border-bottom: 1px solid #e5e7eb; padding-bottom: 3px; display: flex; justify-content: space-between; }
+    .map-cell.filled .cell-code { color: var(--primary-dark); border-bottom-color: #bbf7d0; }
+    .cell-item { font-size: 11px; color: #374151; display: flex; justify-content: space-between; gap: 4px; line-height: 1.35; }
+    .cell-item strong { color: #111827; white-space: nowrap; }
+    .cell-edit-input {
+      width: 100%; padding: 6px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--primary); border-radius: 6px; text-align: center;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h2>Input Pallet & Dashboard SO</h2>
-    <p class="subtitle">Auto Scan Barcode, Peta SKU Visual & Report Adj</p>
+    <h2>Input SO & Map Peta SKU</h2>
+    <p class="subtitle">Auto Scan Barcode & Visual Denah Pallet</p>
 
     <div class="nav-tabs">
-      <button type="button" class="tab-btn active" id="tabInput" onclick="switchTab('input')">Input SO</button>
-      <button type="button" class="tab-btn" id="tabDash" onclick="switchTab('dash')">Dashboard Peta</button>
-      <button type="button" class="tab-btn" id="tabReport" onclick="switchTab('report')">Report Adj</button>
+      <button type="button" class="tab-btn active" id="tabInput" onclick="switchTab('input')">Input SO / Pallet</button>
+      <button type="button" class="tab-btn" id="tabMap" onclick="switchTab('map')">Map Peta SKU</button>
     </div>
 
     <div id="toast" class="toast"></div>
@@ -233,7 +228,7 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-add" onclick="tambahItem()">+ Tambah Item ke Daftar</button>
+        <button type="button" class="btn btn-dark" onclick="tambahItem()">+ Tambah Item ke Daftar</button>
 
         <div id="cartBox" class="cart-box hidden">
           <div class="cart-title">
@@ -248,106 +243,70 @@
       </div>
     </div>
 
-    <!-- HALAMAN 2: DASHBOARD PETA SKU -->
-    <div id="pageDash" class="hidden">
+    <!-- HALAMAN 2: MAP PETA SKU -->
+    <div id="pageMap" class="hidden">
       <div class="desktop-grid-4">
         <div class="form-group">
-          <label for="dashDate">Tanggal</label>
-          <input type="date" id="dashDate" />
+          <label for="mapDate">Tanggal SO</label>
+          <input type="date" id="mapDate" />
         </div>
         <div class="form-group">
-          <label for="dashAkun">Akun</label>
-          <select id="dashAkun">
+          <label for="mapAkun">Akun</label>
+          <select id="mapAkun">
             <option value="ALL">Semua Akun</option>
             <option value="BBB">BBB</option>
             <option value="BBT">BBT</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="dashGudang">Gudang</label>
-          <select id="dashGudang">
+          <label for="mapGudang">Gudang</label>
+          <select id="mapGudang">
             <option value="ALL">Semua Gudang</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="dashSearch">Cari SKU / Pallet</label>
-          <input type="text" id="dashSearch" placeholder="Ketik item / kode..." oninput="filterDashboard()" />
-        </div>
-      </div>
-
-      <button type="button" class="btn btn-primary" id="btnLoadDash" onclick="muatDashboard()" style="margin-top:0;">Muat Peta SKU & Hasil SO</button>
-
-      <div id="dashResult" class="hidden">
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-val" id="kpiPallet">0</div>
-            <div class="kpi-lbl">Pallet Terisi</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="kpiSku">0</div>
-            <div class="kpi-lbl">SKU Unik</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="kpiQty">0</div>
-            <div class="kpi-lbl">Total Qty</div>
-          </div>
-        </div>
-
-        <div id="palletGrid" class="pallet-grid"></div>
-      </div>
-    </div>
-
-    <!-- HALAMAN 3: REPORT ADJ / SO -->
-    <div id="pageReport" class="hidden">
-      <div class="desktop-grid-4">
-        <div class="form-group">
-          <label for="repStart">Dari Tanggal</label>
-          <input type="date" id="repStart" />
-        </div>
-        <div class="form-group">
-          <label for="repEnd">Sampai Tanggal</label>
-          <input type="date" id="repEnd" />
-        </div>
-        <div class="form-group">
-          <label for="repAkun">Akun</label>
-          <select id="repAkun">
-            <option value="ALL">Semua Akun</option>
-            <option value="BBB">BBB</option>
-            <option value="BBT">BBT</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="repGudang">Gudang</label>
-          <select id="repGudang">
-            <option value="ALL">Semua Gudang</option>
-          </select>
+          <label for="mapSearch">Cari SKU / Pallet</label>
+          <input type="text" id="mapSearch" placeholder="Sorot item / kode..." oninput="renderMap()" />
         </div>
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-add" id="btnLoadReport" onclick="muatReport()" style="margin:0;">Tampilkan Report</button>
-        <button type="button" class="btn btn-primary" id="btnDownloadCsv" onclick="downloadCsv()" disabled style="margin:0;">Download CSV / Excel</button>
+        <button type="button" class="btn btn-primary" id="btnLoadMap" onclick="muatDataMap()" style="margin:0;">Tampilkan Data Map</button>
+        <button type="button" class="btn btn-dark" id="btnEditLayout" onclick="toggleEditLayout()" style="margin:0;">Atur Layout Denah</button>
       </div>
 
-      <div id="reportResult" class="hidden">
-        <div class="report-summary" id="reportSummary"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Akun</th>
-                <th>Gudang</th>
-                <th>PIC</th>
-                <th>Kode Pallet</th>
-                <th>Nama Item</th>
-                <th>Qty</th>
-                <th>Satuan</th>
-              </tr>
-            </thead>
-            <tbody id="reportTableBody"></tbody>
-          </table>
+      <!-- TOOLBAR ATUR LAYOUT -->
+      <div id="layoutToolbar" class="layout-toolbar hidden">
+        <div class="fg">
+          <label for="gridRows">Baris</label>
+          <input type="number" id="gridRows" min="1" max="20" value="3" />
         </div>
+        <div class="fg">
+          <label for="gridCols">Kolom</label>
+          <input type="number" id="gridCols" min="1" max="15" value="4" />
+        </div>
+        <button type="button" class="btn btn-dark btn-inline" onclick="terapkanUkuranGrid()">Terapkan Ukuran</button>
+        <button type="button" class="btn btn-secondary btn-inline" onclick="autoIsiDariData()">Auto Isi dari Data SO</button>
+        <span style="font-size:11px;color:#6b7280;">*Ketik Kode Pallet di tiap kotak denah (contoh: G6-1-3-A), lalu klik "Selesai & Simpan Layout".</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiPallet">0</div>
+          <div class="kpi-lbl">Pallet Terisi</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiSku">0</div>
+          <div class="kpi-lbl">SKU Unik</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiQty">0</div>
+          <div class="kpi-lbl">Total Qty</div>
+        </div>
+      </div>
+
+      <div class="map-scroll">
+        <div id="mapGrid" class="map-grid"></div>
       </div>
     </div>
   </div>
@@ -360,8 +319,15 @@
     let html5QrCode = null;
     let isScanning = false;
     let daftarItem = [];
-    let currentReportRows = [];
-    let currentDashRows = [];
+
+    // State Map Peta SKU
+    let mapRowsData = [];
+    let isEditLayout = false;
+    let layoutConfig = {
+      rows: 3,
+      cols: 3,
+      cells: ['G6-1-3-A', 'G6-1-2-A', 'G6-1-1-A', '', '', '', '', '', '']
+    };
 
     window.onload = async function() {
       const today = new Date();
@@ -369,12 +335,12 @@
       const mm = String(today.getMonth() + 1).padStart(2, '0');
       const dd = String(today.getDate()).padStart(2, '0');
       const todayStr = `${yyyy}-${mm}-${dd}`;
-      const firstDayStr = `${yyyy}-${mm}-01`;
 
       document.getElementById('tanggal').value = todayStr;
-      document.getElementById('dashDate').value = todayStr;
-      document.getElementById('repStart').value = firstDayStr;
-      document.getElementById('repEnd').value = todayStr;
+      document.getElementById('mapDate').value = todayStr;
+
+      loadLayoutFromStorage();
+      renderMap();
 
       try {
         const res = await fetch(API_URL, { redirect: 'follow' });
@@ -382,8 +348,7 @@
         isiSelect('gudang', data.gudangs, '-- Pilih Gudang --');
         isiSelect('pic', data.pics, '-- Pilih PIC --');
         isiSelect('namaItem', data.items, '-- Pilih Item --');
-        isiSelectAll('repGudang', data.gudangs, 'Semua Gudang');
-        isiSelectAll('dashGudang', data.gudangs, 'Semua Gudang');
+        isiSelectAll('mapGudang', data.gudangs, 'Semua Gudang');
       } catch (err) {
         tampilToast('Gagal memuat Master Data. Cek URL API.', 'error');
       }
@@ -392,11 +357,11 @@
     function switchTab(tab) {
       sembunyiToast();
       stopScanner();
-      ['input', 'dash', 'report'].forEach(t => {
-        const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById('tab' + cap).classList.toggle('active', t === tab);
-        document.getElementById('page' + cap).classList.toggle('hidden', t !== tab);
-      });
+      document.getElementById('tabInput').classList.toggle('active', tab === 'input');
+      document.getElementById('tabMap').classList.toggle('active', tab === 'map');
+      document.getElementById('pageInput').classList.toggle('hidden', tab !== 'input');
+      document.getElementById('pageMap').classList.toggle('hidden', tab !== 'map');
+      if (tab === 'map') renderMap();
     }
 
     function isiSelect(id, list, placeholder) {
@@ -551,8 +516,7 @@
       if (daftarItem.length === 0) return tampilToast('Tambahkan minimal 1 item.', 'error');
 
       const btn = document.getElementById('btnSimpan');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
 
       const payload = {
         tanggal, akun: selectedAkun,
@@ -584,16 +548,90 @@
       }
     }
 
-    // DASHBOARD PETA SKU
-    async function muatDashboard() {
-      const tgl = document.getElementById('dashDate').value;
-      const akun = document.getElementById('dashAkun').value;
-      const gudang = document.getElementById('dashGudang').value;
+    // === MAP PETA SKU LOGIC ===
+    function getStorageKey() {
+      const g = document.getElementById('mapGudang').value || 'ALL';
+      const a = document.getElementById('mapAkun').value || 'ALL';
+      return `peta_sku_layout_${a}_${g}`;
+    }
+
+    function loadLayoutFromStorage() {
+      const saved = localStorage.getItem(getStorageKey());
+      if (saved) {
+        try {
+          layoutConfig = JSON.parse(saved);
+        } catch (e) {}
+      }
+      document.getElementById('gridRows').value = layoutConfig.rows;
+      document.getElementById('gridCols').value = layoutConfig.cols;
+    }
+
+    function saveLayoutToStorage() {
+      localStorage.setItem(getStorageKey(), JSON.stringify(layoutConfig));
+    }
+
+    function toggleEditLayout() {
+      isEditLayout = !isEditLayout;
+      const toolbar = document.getElementById('layoutToolbar');
+      const btn = document.getElementById('btnEditLayout');
+      if (isEditLayout) {
+        toolbar.classList.remove('hidden');
+        btn.textContent = 'Selesai & Simpan Layout';
+        btn.style.background = '#16a34a';
+      } else {
+        saveLayoutToStorage();
+        toolbar.classList.add('hidden');
+        btn.textContent = 'Atur Layout Denah';
+        btn.style.background = '#1f2937';
+        tampilToast('Layout denah berhasil disimpan di perangkat ini.', 'success');
+      }
+      renderMap();
+    }
+
+    function terapkanUkuranGrid() {
+      const r = Math.max(1, Math.min(20, parseInt(document.getElementById('gridRows').value) || 3));
+      const c = Math.max(1, Math.min(15, parseInt(document.getElementById('gridCols').value) || 3));
+      const total = r * c;
+      const newCells = [];
+      for (let i = 0; i < total; i++) {
+        newCells.push(layoutConfig.cells[i] || '');
+      }
+      layoutConfig = { rows: r, cols: c, cells: newCells };
+      saveLayoutToStorage();
+      renderMap();
+    }
+
+    function autoIsiDariData() {
+      const uniquePallets = [...new Set(mapRowsData.map(r => r.kodePallet).filter(Boolean))].sort();
+      if (uniquePallets.length === 0) {
+        return tampilToast('Muat Data Map terlebih dahulu agar ada data pallet.', 'error');
+      }
+      const cols = layoutConfig.cols || 4;
+      const rows = Math.max(layoutConfig.rows, Math.ceil(uniquePallets.length / cols));
+      const cells = [];
+      for (let i = 0; i < rows * cols; i++) {
+        cells.push(uniquePallets[i] || '');
+      }
+      layoutConfig = { rows, cols, cells };
+      document.getElementById('gridRows').value = rows;
+      saveLayoutToStorage();
+      renderMap();
+      tampilToast(`${uniquePallets.length} pallet otomatis dimasukkan ke denah.`, 'success');
+    }
+
+    function updateCellCode(idx, val) {
+      layoutConfig.cells[idx] = val.trim().toUpperCase();
+    }
+
+    async function muatDataMap() {
+      const tgl = document.getElementById('mapDate').value;
+      const akun = document.getElementById('mapAkun').value;
+      const gudang = document.getElementById('mapGudang').value;
       if (!tgl) return tampilToast('Pilih tanggal terlebih dahulu.', 'error');
 
-      const btn = document.getElementById('btnLoadDash');
-      btn.disabled = true;
-      btn.textContent = 'Memuat Peta...';
+      loadLayoutFromStorage();
+      const btn = document.getElementById('btnLoadMap');
+      btn.disabled = true; btn.textContent = 'Memuat...';
       sembunyiToast();
 
       const url = `${API_URL}?action=report&startDate=${encodeURIComponent(tgl)}&endDate=${encodeURIComponent(tgl)}&akun=${encodeURIComponent(akun)}&gudang=${encodeURIComponent(gudang)}`;
@@ -601,139 +639,84 @@
         const res = await fetch(url, { redirect: 'follow' });
         const data = await res.json();
         if (data.status !== 'success') throw new Error(data.message || 'Gagal memuat data');
-        currentDashRows = data.rows || [];
-        filterDashboard();
+        mapRowsData = data.rows || [];
+        renderMap();
+        if (mapRowsData.length === 0) {
+          tampilToast('Belum ada data SO pada tanggal & filter ini.', 'error');
+        }
       } catch (err) {
-        tampilToast('Gagal memuat dashboard: ' + err.message, 'error');
+        tampilToast('Gagal memuat data map: ' + err.message, 'error');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Muat Peta SKU & Hasil SO';
+        btn.disabled = false; btn.textContent = 'Tampilkan Data Map';
       }
     }
 
-    function filterDashboard() {
-      const keyword = document.getElementById('dashSearch').value.trim().toLowerCase();
-      const filtered = keyword
-        ? currentDashRows.filter(r =>
-            r.kodePallet.toLowerCase().includes(keyword) ||
-            r.namaItem.toLowerCase().includes(keyword))
-        : currentDashRows;
+    function renderMap() {
+      const keyword = document.getElementById('mapSearch').value.trim().toLowerCase();
+      const grid = document.getElementById('mapGrid');
+      grid.style.gridTemplateColumns = `repeat(${layoutConfig.cols}, minmax(135px, 1fr))`;
 
-      document.getElementById('dashResult').classList.remove('hidden');
-
-      const map = {};
+      // Kelompokkan data per kode pallet (case-insensitive)
+      const palletMap = {};
       const skuSet = new Set();
       let totalQty = 0;
 
-      filtered.forEach(r => {
-        const key = `${r.kodePallet}||${r.akun}||${r.gudang}`;
-        if (!map[key]) map[key] = { kodePallet: r.kodePallet, akun: r.akun, gudang: r.gudang, items: {} };
+      mapRowsData.forEach(r => {
+        const codeKey = String(r.kodePallet || '').trim().toUpperCase();
+        if (!palletMap[codeKey]) palletMap[codeKey] = {};
         const itemKey = `${r.namaItem}||${r.satuan}`;
-        if (!map[key].items[itemKey]) map[key].items[itemKey] = { namaItem: r.namaItem, satuan: r.satuan, qty: 0 };
-        map[key].items[itemKey].qty += Number(r.qty) || 0;
+        if (!palletMap[codeKey][itemKey]) {
+          palletMap[codeKey][itemKey] = { namaItem: r.namaItem, satuan: r.satuan, qty: 0 };
+        }
+        palletMap[codeKey][itemKey].qty += Number(r.qty) || 0;
         skuSet.add(r.namaItem);
         totalQty += Number(r.qty) || 0;
       });
 
-      const pallets = Object.values(map).sort((a, b) => a.kodePallet.localeCompare(b.kodePallet));
-      document.getElementById('kpiPallet').textContent = pallets.length;
+      document.getElementById('kpiPallet').textContent = Object.keys(palletMap).length;
       document.getElementById('kpiSku').textContent = skuSet.size;
       document.getElementById('kpiQty').textContent = totalQty.toLocaleString('id-ID');
 
-      const grid = document.getElementById('palletGrid');
-      if (pallets.length === 0) {
-        grid.innerHTML = `<div class="info-bar" style="grid-column:1/-1;text-align:center;">Tidak ada data pallet pada tanggal & filter ini.</div>`;
-        return;
-      }
+      let html = '';
+      for (let i = 0; i < layoutConfig.rows * layoutConfig.cols; i++) {
+        const code = (layoutConfig.cells[i] || '').trim().toUpperCase();
 
-      grid.innerHTML = pallets.map(p => {
-        const itemsHtml = Object.values(p.items).map(it => `
-          <div class="pallet-item-row">
-            <span>${it.namaItem}</span>
-            <span class="pallet-qty">${it.qty.toLocaleString('id-ID')} ${it.satuan}</span>
-          </div>
-        `).join('');
-        return `
-          <div class="pallet-card">
-            <div class="pallet-header">
-              <span class="pallet-code">${p.kodePallet}</span>
-              <span class="pallet-tag">${p.akun} • ${p.gudang}</span>
+        if (isEditLayout) {
+          html += `
+            <div class="map-cell">
+              <div style="font-size:10px;color:#6b7280;margin-bottom:4px;">Slot #${i + 1}</div>
+              <input type="text" class="cell-edit-input" value="${code}" placeholder="Kode Pallet" onchange="updateCellCode(${i}, this.value)" />
             </div>
+          `;
+          continue;
+        }
+
+        if (!code) {
+          html += `<div class="map-cell empty-slot">Kosong</div>`;
+          continue;
+        }
+
+        const itemsObj = palletMap[code];
+        const itemsList = itemsObj ? Object.values(itemsObj) : [];
+        const isFilled = itemsList.length > 0;
+        const isMatch = keyword && (
+          code.toLowerCase().includes(keyword) ||
+          itemsList.some(it => it.namaItem.toLowerCase().includes(keyword))
+        );
+
+        const itemsHtml = isFilled
+          ? itemsList.map(it => `<div class="cell-item"><span>${it.namaItem}</span><strong>${it.qty} ${it.satuan}</strong></div>`).join('')
+          : `<div style="font-size:11px;color:#9ca3af;margin-top:8px;">Tidak ada stok</div>`;
+
+        html += `
+          <div class="map-cell ${isFilled ? 'filled' : ''} ${isMatch ? 'highlight' : ''}">
+            <div class="cell-code"><span>${code}</span></div>
             ${itemsHtml}
           </div>
         `;
-      }).join('');
-    }
-
-    // REPORT ADJ / SO
-    async function muatReport() {
-      const startDate = document.getElementById('repStart').value;
-      const endDate = document.getElementById('repEnd').value;
-      const akun = document.getElementById('repAkun').value;
-      const gudang = document.getElementById('repGudang').value;
-      if (!startDate || !endDate) return tampilToast('Pilih rentang tanggal terlebih dahulu.', 'error');
-      if (startDate > endDate) return tampilToast('Tanggal awal tidak boleh lebih besar dari tanggal akhir.', 'error');
-
-      const btn = document.getElementById('btnLoadReport');
-      const btnDl = document.getElementById('btnDownloadCsv');
-      btn.disabled = true; btn.textContent = 'Memuat...'; btnDl.disabled = true;
-      sembunyiToast();
-
-      const url = `${API_URL}?action=report&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&akun=${encodeURIComponent(akun)}&gudang=${encodeURIComponent(gudang)}`;
-      try {
-        const res = await fetch(url, { redirect: 'follow' });
-        const data = await res.json();
-        if (data.status !== 'success') throw new Error(data.message || 'Gagal memuat report');
-        currentReportRows = data.rows || [];
-        renderReportTable(currentReportRows);
-      } catch (err) {
-        tampilToast('Gagal memuat report: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false; btn.textContent = 'Tampilkan Report';
-      }
-    }
-
-    function renderReportTable(rows) {
-      const resBox = document.getElementById('reportResult');
-      const tbody = document.getElementById('reportTableBody');
-      const summary = document.getElementById('reportSummary');
-      const btnDl = document.getElementById('btnDownloadCsv');
-      resBox.classList.remove('hidden');
-
-      if (rows.length === 0) {
-        summary.innerHTML = '<span>Tidak ada data pada rentang tanggal tersebut.</span>';
-        tbody.innerHTML = ''; btnDl.disabled = true;
-        return;
       }
 
-      const totalQty = rows.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
-      summary.innerHTML = `<span>Total Baris: ${rows.length}</span><span>Total Qty: ${totalQty.toLocaleString('id-ID')}</span>`;
-      tbody.innerHTML = rows.map(r => `
-        <tr>
-          <td>${r.tanggal}</td><td>${r.akun}</td><td>${r.gudang}</td><td>${r.pic}</td>
-          <td>${r.kodePallet}</td><td>${r.namaItem}</td><td>${r.qty}</td><td>${r.satuan}</td>
-        </tr>
-      `).join('');
-      btnDl.disabled = false;
-    }
-
-    function downloadCsv() {
-      if (!currentReportRows.length) return;
-      const startDate = document.getElementById('repStart').value;
-      const endDate = document.getElementById('repEnd').value;
-      const headers = ['Timestamp', 'Tanggal', 'Akun', 'Gudang', 'PIC', 'Kode Pallet', 'Nama Item', 'Qty', 'Satuan'];
-      const csvRows = [headers.join(',')];
-      currentReportRows.forEach(r => {
-        const vals = [r.timestamp, r.tanggal, r.akun, r.gudang, r.pic, r.kodePallet, r.namaItem, r.qty, r.satuan]
-          .map(v => `"${String(v).replace(/"/g, '""')}"`);
-        csvRows.push(vals.join(','));
-      });
-      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `Report_SO_Adj_${startDate}_sd_${endDate}.csv`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      grid.innerHTML = html;
     }
 
     function tampilToast(msg, type) {
